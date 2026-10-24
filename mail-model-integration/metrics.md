@@ -7,7 +7,6 @@
 - **Operational Tiers:** 0–39 (Safe), 40–69 (Suspicious / Warning), 70–100 (Hard Phishing).
 
 ---
-
 ## 2. Evaluation Metrics Summary
 
 | Evaluation Setup | Dataset Size | Accuracy | Precision | Recall | F1-Score | ROC-AUC | False-Positive Rate (FPR) |
