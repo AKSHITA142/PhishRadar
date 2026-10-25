@@ -250,18 +250,25 @@ def _predict_sms(content: str) -> dict:
 
 
 def predict(kind: str, content: str) -> dict:
-    """kind: "url" | "email" | "sms"
-
+    """
+    kind: "url" | "email" | "sms"
     returns: {
       "score": float,   # 0-100 phishing risk
-      "signals": [ {"name": str, "explanation": str, "impact":
-      "high"|"medium"|"low"} ]
+      "signals": [ {"name": str, "explanation": str, "impact": "high"|"medium"|"low"} ]
     }
     """
     normalized_kind = (kind or "").strip().lower()
 
     if normalized_kind == "url":
-        return _predict_url(content)
+        try:
+            try:
+                from ..url.infer import predict_url
+            except (ImportError, ValueError):
+                from ml.url.infer import predict_url
+            return predict_url(content)
+        except Exception:
+            # Fallback to heuristic URL evaluator if artifact loading fails
+            return _predict_url(content)
     elif normalized_kind == "email":
         return _predict_email(content)
     elif normalized_kind == "sms":

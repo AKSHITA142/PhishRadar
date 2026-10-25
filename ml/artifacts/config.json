@@ -1,0 +1,26 @@
+{
+    "model_name": "PhishGuard",
+    "model_type": "LogisticRegression",
+    "threshold": 0.3,
+    "phishing_label": 0,
+    "legitimate_label": 1,
+    "feature_columns": [
+        "url_length",
+        "domain_length",
+        "is_domain_ip",
+        "tld_length",
+        "num_subdomains",
+        "num_letters",
+        "letter_ratio",
+        "num_digits",
+        "digit_ratio",
+        "num_equals",
+        "num_question_marks",
+        "num_ampersands",
+        "num_special_chars",
+        "special_char_ratio",
+        "has_at_symbol",
+        "percent_encoding_count",
+        "has_obfuscation"
+    ]
+}
