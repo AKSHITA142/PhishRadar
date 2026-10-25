@@ -1,0 +1,129 @@
+import json
+from typing import List, Tuple
+from sqlalchemy.orm import Session
+
+# Import ONLY the single ML stub entrypoint
+from ml.common.predict import predict
+
+from ..db import Submission
+from ..schemas import AnalyzeRequest, AnalyzeResponse, SignalItem
+from .ocr_qr import extract_text_and_qr
+from .validation import validate_image_payload
+
+# Configurable verdict thresholds (tune here)
+SAFE_MAX_SCORE = 39.0
+SUSPICIOUS_MAX_SCORE = 69.0
+# 70.0 to 100.0 is phishing
+
+ADVICE_TEMPLATES = {
+    "phishing": (
+        "Do not open the link or enter any details. If you already did, change that account's password "
+        "and contact the service through its official app or website."
+    ),
+    "suspicious": (
+        "Some signs match phishing. Do not enter personal details. Check with the sender through another channel."
+    ),
+    "safe": (
+        "No warning signs found. Still be careful with links or messages you did not expect."
+    ),
+}
+
+
+def compute_verdict(score: float) -> str:
+    if score <= SAFE_MAX_SCORE:
+        return "safe"
+    elif score <= SUSPICIOUS_MAX_SCORE:
+        return "suspicious"
+    else:
+        return "phishing"
+
+
+def combine_scores(scores: List[float]) -> float:
+    """Combines multiple risk scores leaning toward the highest risk score."""
+    if not scores:
+        return 0.0
+    if len(scores) == 1:
+        return scores[0]
+
+    max_score = max(scores)
+    avg_score = sum(scores) / len(scores)
+    # Blend: 70% weighted toward the most dangerous component, 30% average
+    combined = (0.7 * max_score) + (0.3 * avg_score)
+    return round(min(max(combined, 0.0), 100.0), 1)
+
+
+def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
+    submission_type = request.type
+    content = request.content
+    all_signals: List[dict] = []
+    collected_scores: List[float] = []
+    preview = ""
+
+    if submission_type == "url":
+        preview = content[:200]
+        res = predict("url", content)
+        collected_scores.append(res.get("score", 0.0))
+        all_signals.extend(res.get("signals", []))
+
+    elif submission_type == "text":
+        preview = content[:200]
+        kind = request.text_kind if request.text_kind in ("email", "sms") else "email"
+        res = predict(kind, content)
+        collected_scores.append(res.get("score", 0.0))
+        all_signals.extend(res.get("signals", []))
+
+    elif submission_type == "image":
+        # Decode and run OCR/QR stub
+        image_bytes = validate_image_payload(content)
+        extracted = extract_text_and_qr(image_bytes)
+
+        extracted_text = extracted.get("text", "")
+        qr_urls = extracted.get("qr_urls", [])
+
+        if extracted_text:
+            text_res = predict("email", extracted_text)
+            collected_scores.append(text_res.get("score", 0.0))
+            for sig in text_res.get("signals", []):
+                all_signals.append({
+                    "name": f"Screenshot Text: {sig['name']}",
+                    "explanation": sig["explanation"],
+                    "impact": sig["impact"],
+                })
+
+        for qr_url in qr_urls:
+            url_res = predict("url", qr_url)
+            collected_scores.append(url_res.get("score", 0.0))
+            for sig in url_res.get("signals", []):
+                all_signals.append({
+                    "name": f"QR Code Destination: {sig['name']}",
+                    "explanation": f"Decoded QR URL ({qr_url[:40]}...): {sig['explanation']}",
+                    "impact": sig["impact"],
+                })
+
+        preview = (f"[Image: {len(image_bytes)} bytes] " + (extracted_text or ""))[:200]
+
+    final_score = combine_scores(collected_scores)
+    verdict = compute_verdict(final_score)
+    advice = ADVICE_TEMPLATES.get(verdict, ADVICE_TEMPLATES["safe"])
+
+    # Persist in DB (storing first 200 characters only; never full raw images or sensitive credentials)
+    db_submission = Submission(
+        type=submission_type,
+        content_preview=preview,
+        verdict=verdict,
+        risk_score=final_score,
+        signals_json=json.dumps(all_signals),
+    )
+    db.add(db_submission)
+    db.commit()
+    db.refresh(db_submission)
+
+    signal_objects = [SignalItem(**s) for s in all_signals]
+
+    return AnalyzeResponse(
+        submission_id=db_submission.id,
+        verdict=verdict,
+        risk_score=final_score,
+        signals=signal_objects,
+        advice=advice,
+    )
