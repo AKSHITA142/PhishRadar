@@ -58,6 +58,22 @@ def test_analyze_email_text(client):
     assert len(data["signals"]) > 0
 
 
+def test_email_with_embedded_phishing_url(client):
+    # Polite text containing a malicious IP address link
+    payload = {
+        "type": "text",
+        "content": "Good morning, please review the revised project budget at http://192.168.1.100/login.php?user=admin. Thank you!",
+        "text_kind": "email",
+    }
+    response = client.post("/api/analyze", json=payload)
+    assert response.status_code == status.HTTP_200_OK
+
+    data = response.json()
+    assert data["verdict"] == "phishing"
+    assert data["risk_score"] >= 70.0
+    assert any("embedded link" in s["name"].lower() for s in data["signals"])
+
+
 def test_analyze_sms_text(client):
     payload = {
         "type": "text",

@@ -1,4 +1,5 @@
 import json
+import re
 from typing import List, Tuple
 from sqlalchemy.orm import Session
 
@@ -68,9 +69,39 @@ def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
     elif submission_type == "text":
         preview = content[:200]
         kind = request.text_kind if request.text_kind in ("email", "sms") else "email"
-        res = predict(kind, content)
-        collected_scores.append(res.get("score", 0.0))
-        all_signals.extend(res.get("signals", []))
+
+        # 1. Evaluate text content with the language model
+        text_res = predict(kind, content)
+        collected_scores.append(text_res.get("score", 0.0))
+        all_signals.extend(text_res.get("signals", []))
+
+        # 2. Extract any embedded hyperlinks in the text
+        embedded_urls = re.findall(r'https?://[^\s<>"]+|www\.[^\s<>"]+', content, re.IGNORECASE)
+        # Unique list, preserving order, capped at 5
+        seen_urls = set()
+        unique_urls = []
+        for u in embedded_urls:
+            cleaned_u = u.rstrip(".,;!?)")
+            if cleaned_u not in seen_urls:
+                seen_urls.add(cleaned_u)
+                unique_urls.append(cleaned_u)
+            if len(unique_urls) >= 5:
+                break
+
+        # 3. Analyze each embedded link through the trained URL model
+        for raw_link in unique_urls:
+            link = raw_link if "://" in raw_link else f"http://{raw_link}"
+            url_res = predict("url", link)
+            url_score = url_res.get("score", 0.0)
+            collected_scores.append(url_score)
+
+            display_link = link if len(link) <= 35 else f"{link[:32]}..."
+            for sig in url_res.get("signals", []):
+                all_signals.append({
+                    "name": f"Embedded Link ({display_link}): {sig['name']}",
+                    "explanation": sig["explanation"],
+                    "impact": sig["impact"],
+                })
 
     elif submission_type == "image":
         # Decode and run OCR/QR stub
