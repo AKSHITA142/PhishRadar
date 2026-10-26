@@ -101,6 +101,13 @@ def test_validation_empty_text(client):
     assert "cannot be empty" in response.json()["detail"].lower()
 
 
+def test_validation_too_short_text(client):
+    payload = {"type": "text", "content": "abc"}
+    response = client.post("/api/analyze", json=payload)
+    assert response.status_code == 422
+    assert "too short" in response.json()["detail"].lower()
+
+
 def test_validation_text_length(client):
     long_text = "x" * 10005
     payload = {"type": "text", "content": long_text}
