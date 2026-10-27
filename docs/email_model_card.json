@@ -1,0 +1,60 @@
+{
+    "model_name": "PhishGuard Email Risk Classifier",
+    "architecture": "Pipeline(TfidfVectorizer(ngram_range=(1,2), sublinear_tf=True, max_features=100000) -> LogisticRegression(C=10.0, class_weight='balanced'))",
+    "label_convention": {
+        "0": "Legitimate / Safe",
+        "1": "Phishing / Spam"
+    },
+    "risk_score_mapping": {
+        "score_formula": "probability_class_1 * 100",
+        "verdict_bands": {
+            "safe": "0 - 39.9",
+            "suspicious": "40.0 - 69.9",
+            "phishing": "70.0 - 100.0"
+        }
+    },
+    "datasets": {
+        "train": "naserabdullahalam/phishing-email-dataset (Enron, Ling, CEAS_08, Nazario, Nigerian_Fraud, SpamAssassin)",
+        "external_test": "subhajournal/phishingemails (cross-deduplicated against train)"
+    },
+    "training_date": "2026-10-24 16:58:36",
+    "environment_versions": {
+        "scikit_learn": "1.6.1",
+        "pandas": "2.2.3",
+        "numpy": "2.1.3",
+        "joblib": "1.6.0"
+    },
+    "hyperparameters": {
+        "C": 10.0,
+        "max_iter": 1000,
+        "class_weight": "balanced",
+        "ngram_range": [
+            1,
+            2
+        ],
+        "sublinear_tf": true,
+        "min_df": 3,
+        "max_df": 0.9,
+        "max_features": 100000
+    },
+    "metrics": {
+        "internal_test": {
+            "samples": 12282,
+            "accuracy": 0.991695,
+            "precision": 0.99264,
+            "recall": 0.991398,
+            "f1": 0.992019,
+            "roc_auc": 0.999745,
+            "fpr": 0.007982
+        },
+        "external_test": {
+            "samples": 6130,
+            "accuracy": 0.993475,
+            "precision": 0.988595,
+            "recall": 0.990649,
+            "f1": 0.989621,
+            "roc_auc": 0.999547,
+            "fpr": 0.005232
+        }
+    }
+}

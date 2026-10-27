@@ -39,6 +39,11 @@ def validate_text(text: str) -> None:
             status_code=422,
             detail="Text content cannot be empty.",
         )
+    if len(text.strip()) < 5:
+        raise HTTPException(
+            status_code=422,
+            detail="Text content is too short (minimum 5 characters required).",
+        )
     if len(text) > MAX_TEXT_LENGTH:
         raise HTTPException(
             status_code=422,
