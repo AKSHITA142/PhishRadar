@@ -76,7 +76,11 @@ def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
         all_signals.extend(text_res.get("signals", []))
 
         # 2. Extract any embedded hyperlinks in the text
-        embedded_urls = re.findall(r'https?://[^\s<>"]+|www\.[^\s<>"]+', content, re.IGNORECASE)
+        embedded_urls = re.findall(
+            r'https?://[^\s<>"]+|www\.[^\s<>"]+|\b[a-zA-Z0-9-]+\.(?:com|org|net|in|co|ly|io|xyz|top|me|info|biz|site|online)\b(?:/[^\s<>"\'()]*)?',
+            content,
+            re.IGNORECASE,
+        )
         # Unique list, preserving order, capped at 5
         seen_urls = set()
         unique_urls = []

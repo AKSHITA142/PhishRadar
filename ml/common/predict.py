@@ -280,7 +280,15 @@ def predict(kind: str, content: str) -> dict:
             # Fallback to heuristic email evaluator if artifact loading fails
             return _predict_email(content)
     elif normalized_kind == "sms":
-        return _predict_sms(content)
+        try:
+            try:
+                from ..sms.infer import predict_sms
+            except (ImportError, ValueError):
+                from ml.sms.infer import predict_sms
+            return predict_sms(content)
+        except Exception:
+            # Fallback to heuristic SMS evaluator if artifact loading fails
+            return _predict_sms(content)
     else:
         # Fallback to email/text model for general text
         try:
