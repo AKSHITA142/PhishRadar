@@ -10,6 +10,8 @@ class SignalItem(BaseModel):
     source: Optional[str] = Field(None, description="Model or policy that produced this evidence")
     direction: Optional[Literal["raises_risk", "lowers_risk"]] = Field(None, description="Whether this evidence moved the model toward or away from phishing")
     contribution: Optional[float] = Field(None, description="Signed contribution to the model's phishing logit; present for linear model attributions")
+    component: Optional[str] = Field(None, description="Input component that produced this evidence, such as message text or an embedded URL")
+    component_score: Optional[float] = Field(None, ge=0.0, le=100.0, description="Risk score for this model component")
 
 
 class AnalyzeRequest(BaseModel):

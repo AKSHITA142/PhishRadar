@@ -50,8 +50,8 @@ Analyzes an untrusted URL or plain text message (email/SMS). Image payloads retu
 
 - `verdict`: `"phishing"` (score 70-100), `"suspicious"` (score 40-69), or `"safe"` (score 0-39).
 - `risk_score`: Float between 0.0 and 100.0.
-- `signals`: Array of signal objects with `name`, `explanation`, and `impact` (`"high"`, `"medium"`, or `"low"`). Model-backed signals may also include a stable `code`, `source`, `direction` (`"raises_risk"` or `"lowers_risk"`), and signed `contribution` to the model's phishing logit. Contributions explain model influence; they do not establish intent or causation.
-- `advice`: Clear plain-language guidance based on the verdict.
+- `signals`: Array of signal objects with `name`, `explanation`, and `impact` (`"high"`, `"medium"`, or `"low"`). Model-backed signals may also include a stable `code`, `source`, `direction` (`"raises_risk"` or `"lowers_risk"`), signed `contribution` to the model's phishing logit, and the input `component` with its `component_score`. Contributions explain model influence; they do not establish intent or causation.
+- `advice`: A dynamic evidence summary from the strongest risk-raising/lowering model features, followed by curated safe actions selected by verdict and submission type. It reports model influence, not proof of intent.
 
 ---
 

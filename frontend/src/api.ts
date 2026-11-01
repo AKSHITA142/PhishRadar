@@ -12,6 +12,8 @@ export interface SignalItem {
   source?: string;
   direction?: "raises_risk" | "lowers_risk";
   contribution?: number;
+  component?: string;
+  component_score?: number;
 }
 
 export interface AnalyzeRequest {

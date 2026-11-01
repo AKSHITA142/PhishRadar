@@ -58,6 +58,7 @@ export const SignalList: React.FC<SignalListProps> = ({ signals }) => {
               </h4>
               {signal.source && (
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+                  {signal.component && `${signal.component} · `}
                   {sourceLabel[signal.source] || signal.source.replaceAll("_", " ")}
                   {signal.direction && ` · ${lowersRisk ? "lowered risk" : "raised risk"}`}
                 </p>
