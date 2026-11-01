@@ -7,19 +7,19 @@ interface SignalListProps {
 
 const impactStyles: Record<ImpactLevel, { bg: string; text: string; border: string }> = {
   high: {
-    bg: "bg-[#FEE4E2]",
-    text: "text-[#B42318]",
-    border: "border-[#FECDCA]",
+    bg: "bg-[#350810]",
+    text: "text-[#FF334E]",
+    border: "border-[#761729]",
   },
   medium: {
-    bg: "bg-[#FEF0C7]",
-    text: "text-[#93370D]",
-    border: "border-[#FEDF89]",
+    bg: "bg-[#2C1018]",
+    text: "text-[#FF7588]",
+    border: "border-[#642131]",
   },
   low: {
-    bg: "bg-[#F2F4F7]",
-    text: "text-[#344054]",
-    border: "border-[#E4E7EC]",
+    bg: "bg-[#202027]",
+    text: "text-[#C4C2CA]",
+    border: "border-[#38353E]",
   },
 };
 
@@ -55,6 +55,7 @@ export const SignalList: React.FC<SignalListProps> = ({ signals }) => {
             <div className="shrink-0">
               <span
                 className={`inline-block px-2.5 py-0.5 text-xs font-bold uppercase rounded border ${style.bg} ${style.text} ${style.border}`}
+                data-impact={impact}
                 title={`Risk Impact: ${impact}`}
               >
                 {impact}

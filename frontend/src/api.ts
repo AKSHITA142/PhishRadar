@@ -47,14 +47,16 @@ export interface HealthResponse {
   status: string;
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL || "";
+const rawBaseUrl = import.meta.env.VITE_API_URL || "";
+const normalizedBaseUrl = typeof rawBaseUrl === "string" ? rawBaseUrl.trim().replace(/\/+$/, "") : "";
+const BASE_URL = normalizedBaseUrl.replace(/\/api$/i, "");
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${BASE_URL}${endpoint}`;
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options?.headers || {}),
-  };
+  const headers = new Headers(options?.headers);
+  if (options?.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
 
   try {
     const response = await fetch(url, { ...options, headers });
@@ -72,6 +74,9 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     }
     return (await response.json()) as T;
   } catch (err: unknown) {
+    if (err instanceof TypeError) {
+      throw new Error("Unable to reach the PhishGuard API. Check the API URL and backend connection.");
+    }
     if (err instanceof Error) {
       throw err;
     }
@@ -94,8 +99,8 @@ export const api = {
     });
   },
 
-  getHistory: (limit = 50): Promise<HistoryItem[]> => {
-    return request<HistoryItem[]>(`/api/history?limit=${limit}`, {
+  getHistory: (limit = 100, offset = 0): Promise<HistoryItem[]> => {
+    return request<HistoryItem[]>(`/api/history?limit=${limit}&offset=${offset}`, {
       method: "GET",
     });
   },

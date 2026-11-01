@@ -75,12 +75,14 @@ def submit_feedback(
     summary="List recent submissions and user feedback",
 )
 def get_history(
-    limit: int = Query(default=50, ge=1, le=100),
+    limit: int = Query(default=100, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ):
     submissions = (
         db.query(Submission)
         .order_by(desc(Submission.created_at))
+        .offset(offset)
         .limit(limit)
         .all()
     )

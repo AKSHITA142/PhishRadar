@@ -1,22 +1,23 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Shield, EyeOff, Cpu, RotateCcw } from "lucide-react";
+import { Shield, EyeOff, Cpu, RotateCcw, SearchCheck } from "lucide-react";
 
 export const HowItWorksPage: React.FC = () => {
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text-main">
-          How PhishGuard Protects You
+    <div className="space-y-8 sm:space-y-10">
+      <div className="space-y-3 max-w-3xl">
+        <span className="eyebrow"><SearchCheck className="w-3.5 h-3.5" /> Inside the analysis</span>
+        <h1 className="page-title text-3xl sm:text-5xl font-extrabold">
+          A clearer way to spot phishing.
         </h1>
-        <p className="text-base text-text-muted leading-relaxed">
-          PhishGuard analyzes suspicious digital communications using a defensive heuristic pipeline without executing harmful code.
+        <p className="text-base text-text-muted leading-relaxed max-w-2xl">
+          PhishGuard looks for patterns commonly found in deceptive messages and links, then turns those signals into a result you can act on.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="bg-card border border-border rounded-card p-6 space-y-3">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="quiet-card p-6 sm:p-7 space-y-4">
+          <div className="icon-tile">
             <EyeOff className="w-5 h-5 text-brand" />
           </div>
           <h2 className="text-base font-bold text-text-main">
@@ -27,8 +28,8 @@ export const HowItWorksPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-card p-6 space-y-3">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand">
+        <div className="quiet-card p-6 sm:p-7 space-y-4">
+          <div className="icon-tile">
             <Cpu className="w-5 h-5 text-brand" />
           </div>
           <h2 className="text-base font-bold text-text-main">
@@ -39,8 +40,8 @@ export const HowItWorksPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-card p-6 space-y-3">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand">
+        <div className="quiet-card p-6 sm:p-7 space-y-4">
+          <div className="icon-tile">
             <Shield className="w-5 h-5 text-brand" />
           </div>
           <h2 className="text-base font-bold text-text-main">
@@ -51,8 +52,8 @@ export const HowItWorksPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-card p-6 space-y-3">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand">
+        <div className="quiet-card p-6 sm:p-7 space-y-4">
+          <div className="icon-tile">
             <RotateCcw className="w-5 h-5 text-brand" />
           </div>
           <h2 className="text-base font-bold text-text-main">
@@ -64,17 +65,17 @@ export const HowItWorksPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-card border border-border rounded-card p-6 text-center space-y-3">
+      <div className="landing-hero p-7 sm:p-10 text-center space-y-3">
         <h2 className="text-lg font-bold text-text-main">
           Ready to verify a suspicious item?
         </h2>
         <p className="text-sm text-text-muted max-w-md mx-auto">
-          Test any link, email copy, SMS, or QR screenshot now to see our detection signals in action.
+          Test any link, email copy, or SMS now to see our detection signals in action.
         </p>
         <div>
           <Link
             to="/"
-            className="inline-flex items-center min-h-[44px] px-5 py-2.5 bg-brand text-white text-sm font-semibold rounded-btn hover:bg-brand-hover transition-colors"
+            className="button-primary inline-flex items-center min-h-[46px] px-5 py-2.5 text-white text-sm font-bold rounded-xl transition-colors"
           >
             Start analysis
           </Link>

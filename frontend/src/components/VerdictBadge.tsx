@@ -9,17 +9,17 @@ interface VerdictBadgeProps {
 export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, size = "md" }) => {
   const normalized = (verdict || "").toLowerCase();
 
-  let styles = "bg-[#D1FADF] text-[#05603A]"; // safe default
+  let styles = "bg-[#202027] text-[#C4C2CA] border border-[#38353E]"; // safe default
   let displayLabel = "Safe";
 
   if (normalized === "phishing") {
-    styles = "bg-[#FEE4E2] text-[#B42318]";
+    styles = "bg-[#350810] text-[#FF334E] border border-[#761729] shadow-[0_0_18px_rgba(255,23,56,.18)]";
     displayLabel = "Phishing";
   } else if (normalized === "suspicious") {
-    styles = "bg-[#FEF0C7] text-[#93370D]";
+    styles = "bg-[#2C1018] text-[#FF7588] border border-[#642131]";
     displayLabel = "Suspicious";
   } else {
-    styles = "bg-[#D1FADF] text-[#05603A]";
+    styles = "bg-[#202027] text-[#C4C2CA] border border-[#38353E]";
     displayLabel = "Safe";
   }
 
@@ -31,7 +31,8 @@ export const VerdictBadge: React.FC<VerdictBadgeProps> = ({ verdict, size = "md"
 
   return (
     <span
-      className={`inline-flex items-center justify-center rounded-full tracking-wide uppercase ${styles} ${sizeClasses[size]}`}
+      className={`verdict-badge inline-flex items-center justify-center rounded-full tracking-wide uppercase ${styles} ${sizeClasses[size]}`}
+      data-verdict={normalized}
       role="status"
     >
       {displayLabel}

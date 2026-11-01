@@ -50,7 +50,7 @@ export const FeedbackBar: React.FC<FeedbackBarProps> = ({
         </div>
 
         {feedback ? (
-          <div className="flex items-center gap-2 text-sm font-medium text-brand bg-[#E6F4F2] px-3.5 py-2 rounded-btn">
+        <div className="feedback-confirmation flex items-center gap-2 text-sm font-medium text-[#FF7588] bg-[#2C1018] border border-[#642131] px-3.5 py-2 rounded-btn">
             <Check className="w-4 h-4 text-brand" />
             <span>Thank you for your feedback! Recorded as {feedback}.</span>
           </div>
@@ -60,7 +60,7 @@ export const FeedbackBar: React.FC<FeedbackBarProps> = ({
               type="button"
               disabled={submitting}
               onClick={() => handleFeedback("phishing")}
-              className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-medium rounded-btn border border-[#D0D5DD] bg-white text-text-main hover:bg-page transition-colors disabled:opacity-50"
+              className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-medium rounded-btn border border-border bg-card text-text-main hover:bg-[#211018] transition-colors disabled:opacity-50"
             >
               {submitting ? "Saving..." : "Yes, it is phishing"}
             </button>
@@ -68,7 +68,7 @@ export const FeedbackBar: React.FC<FeedbackBarProps> = ({
               type="button"
               disabled={submitting}
               onClick={() => handleFeedback("safe")}
-              className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-medium rounded-btn border border-[#D0D5DD] bg-white text-text-main hover:bg-page transition-colors disabled:opacity-50"
+              className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-medium rounded-btn border border-border bg-card text-text-main hover:bg-[#211018] transition-colors disabled:opacity-50"
             >
               {submitting ? "Saving..." : "No, it looks safe"}
             </button>
