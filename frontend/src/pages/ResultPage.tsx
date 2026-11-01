@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
-import { ArrowLeft, AlertTriangle } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ShieldCheck, CircleHelp } from "lucide-react";
 import type { AnalyzeResponse } from "../api";
 import { VerdictBadge } from "../components/VerdictBadge";
 import { RiskMeter } from "../components/RiskMeter";
@@ -109,7 +109,7 @@ export const ResultPage: React.FC = () => {
   const isPhishing = result.verdict === "phishing";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 sm:space-y-7">
       {/* Back to Submit */}
       <div>
         <Link
@@ -122,12 +122,12 @@ export const ResultPage: React.FC = () => {
       </div>
 
       {/* Card 1: Content & Verdict Overview */}
-      <div className="bg-card border border-border rounded-card p-6 shadow-sm space-y-6">
+      <div className="soft-card p-5 sm:p-7 space-y-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">
-            Submitted {submissionType}
+          <span className="eyebrow mb-2">
+            <span className="eyebrow-dot" /> Analysis complete · {submissionType}
           </span>
-          <div className="p-3.5 bg-page rounded-input border border-border overflow-x-auto">
+          <div className="p-4 sm:p-5 bg-[#F5F9F8] rounded-2xl border border-[#E4ECEA] overflow-x-auto">
             {highlightedUrl ? (
               <p className="font-mono text-sm break-all leading-relaxed">
                 {highlightedUrl.map((part, idx) =>
@@ -153,16 +153,16 @@ export const ResultPage: React.FC = () => {
         </div>
 
         {/* Verdict Badge & Large Score Display */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-5 border-t border-border">
           <div className="space-y-1">
-            <span className="text-xs text-text-muted uppercase font-medium">Verdict</span>
+            <span className="text-[11px] text-text-muted uppercase tracking-wider font-bold">Threat assessment</span>
             <div>
               <VerdictBadge verdict={result.verdict} size="lg" />
             </div>
           </div>
 
           <div className="text-left sm:text-right">
-            <span className="text-xs text-text-muted uppercase font-medium block">Calculated Risk</span>
+            <span className="text-[11px] text-text-muted uppercase tracking-wider font-bold block">Risk score</span>
             <span className="text-2xl sm:text-3xl font-extrabold text-text-main">
               {Math.round(result.risk_score)}{" "}
               <span className="text-base font-normal text-text-muted">/ 100 risk</span>
@@ -177,14 +177,16 @@ export const ResultPage: React.FC = () => {
       </div>
 
       {/* Card 2: Why We Flagged It (Signals) */}
-      <div className="bg-card border border-border rounded-card p-6 shadow-sm space-y-4">
-        <div>
+      <div className="soft-card p-5 sm:p-7 space-y-4">
+        <div className="flex items-start gap-3">
+          <div className="icon-tile shrink-0"><CircleHelp className="w-5 h-5" /></div><div>
           <h3 className="text-base font-bold text-text-main">
-            Why we flagged it
+            Signals behind this result
           </h3>
           <p className="text-xs text-text-muted mt-0.5">
-            Heuristic and structural indicators identified during defensibility analysis.
+            Review the indicators that contributed to this assessment.
           </p>
+          </div>
         </div>
 
         <SignalList signals={result.signals} />
@@ -192,13 +194,14 @@ export const ResultPage: React.FC = () => {
 
       {/* Card 3: What To Do Next (Advice) */}
       <div
-        className={`rounded-card p-6 border shadow-sm space-y-2 ${
+        className={`rounded-[20px] p-5 sm:p-7 border shadow-sm space-y-3 ${
           isPhishing
             ? "bg-[#FEF3F2] border-[#FECDCA] text-[#7A271A]"
-            : "bg-card border-border text-text-main"
+            : "bg-[#EFF8F5] border-[#D7EBE5] text-text-main"
         }`}
       >
-        <h3 className="text-base font-bold">
+        <h3 className="inline-flex items-center gap-2 text-base font-bold">
+          <ShieldCheck className="w-5 h-5" />
           What to do next
         </h3>
         <p className="text-sm leading-relaxed">

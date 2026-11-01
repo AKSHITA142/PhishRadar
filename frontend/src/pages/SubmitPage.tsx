@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { InputTabs } from "../components/InputTabs";
 import { api, type AnalysisType, type TextKind } from "../api";
-import { FileText, ShieldCheck, Sparkles } from "lucide-react";
+import { FileText, ShieldCheck, Sparkles, LockKeyhole, ScanSearch, CircleCheck } from "lucide-react";
 
 export const SubmitPage: React.FC = () => {
   const navigate = useNavigate();
@@ -39,62 +39,42 @@ export const SubmitPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Hero Header */}
-      <div className="text-center space-y-2 pt-2">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-text-main tracking-tight">
-          Is it phishing? Check it in seconds.
-        </h1>
-        <p className="text-base text-text-muted max-w-xl mx-auto leading-relaxed">
-          Submit a link, an email, a text message or a screenshot. You get a verdict, a risk score and the reasons behind it.
-        </p>
-      </div>
-
-      {/* Main Analysis Input Card */}
-      <InputTabs
-        onAnalyze={handleAnalyze}
-        isLoading={isLoading}
-        errorMessage={errorMessage}
-      />
-
-      {/* 3 Value Proposition Info Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-        <div className="bg-card border border-border rounded-card p-5 space-y-2 shadow-xs">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand mb-1">
-            <FileText className="w-5 h-5 text-brand" />
+    <div className="space-y-8 sm:space-y-10">
+      <section className="landing-hero grid md:grid-cols-[1.25fr_.75fr] items-center gap-8 px-6 py-8 sm:px-10 sm:py-10">
+        <div className="relative z-10 space-y-5">
+          <span className="eyebrow"><span className="eyebrow-dot" /> Personal threat check</span>
+          <div className="space-y-3">
+            <h1 className="page-title max-w-2xl text-[2.4rem] sm:text-5xl font-extrabold leading-[1.06]">Pause before you click.<br /><span className="text-brand">Check it with PhishGuard.</span></h1>
+            <p className="max-w-xl text-sm sm:text-base text-text-muted leading-relaxed">Spot phishing in a suspicious link, email, text or screenshot. Get a clear risk rating and the signals behind it.</p>
           </div>
-          <h2 className="text-base font-semibold text-text-main">
-            Explained verdicts
-          </h2>
-          <p className="text-sm text-text-muted leading-relaxed">
-            Every analysis comes with plain-language signals and transparent risk impacts so you understand why a verdict was given.
-          </p>
-        </div>
-
-        <div className="bg-card border border-border rounded-card p-5 space-y-2 shadow-xs">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand mb-1">
-            <ShieldCheck className="w-5 h-5 text-brand" />
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#42615F]">
+            <span className="inline-flex items-center gap-2"><CircleCheck className="w-4 h-4 text-brand" /> Clear, explainable results</span>
+            <span className="inline-flex items-center gap-2"><LockKeyhole className="w-4 h-4 text-brand" /> Links stay unopened</span>
           </div>
-          <h2 className="text-base font-semibold text-text-main">
-            Four input types
-          </h2>
-          <p className="text-sm text-text-muted leading-relaxed">
-            Inspect suspicious web URLs, email bodies, SMS notifications, or uploaded screenshots containing deceptive text and QR codes.
-          </p>
         </div>
-
-        <div className="bg-card border border-border rounded-card p-5 space-y-2 shadow-xs">
-          <div className="w-10 h-10 rounded-btn bg-[#E6F4F2] flex items-center justify-center text-brand mb-1">
-            <Sparkles className="w-5 h-5 text-brand" />
+        <div className="relative z-10 flex flex-col items-center gap-4 py-3">
+          <div className="hero-orbit"><div className="hero-shield"><ShieldCheck className="w-9 h-9" strokeWidth={1.8} /></div></div>
+          <div className="quiet-card flex items-center gap-3 px-4 py-3 shadow-sm">
+            <div className="icon-tile !w-9 !h-9 !rounded-xl"><ScanSearch className="w-[18px] h-[18px]" /></div>
+            <div><p className="text-xs font-bold text-text-main">Private by design</p><p className="text-[11px] text-text-muted mt-0.5">Static analysis. No risky clicks.</p></div>
+            <span className="ml-2 w-2 h-2 rounded-full bg-[#21A67A]" />
           </div>
-          <h2 className="text-base font-semibold text-text-main">
-            Learns from you
-          </h2>
-          <p className="text-sm text-text-muted leading-relaxed">
-            Confirm or dispute verdicts with one click. Your direct feedback trains and continuously sharpens our defensive detection models.
-          </p>
         </div>
-      </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+          <div><span className="eyebrow">Start a check</span><h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-text-main">What would you like to inspect?</h2></div>
+          <p className="text-xs text-text-muted">Choose a format to get started</p>
+        </div>
+        <InputTabs onAnalyze={handleAnalyze} isLoading={isLoading} errorMessage={errorMessage} />
+      </section>
+
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><FileText className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Understand every verdict</h2><p className="text-xs text-text-muted leading-relaxed">Plain-language warning signs help you decide what to do next with confidence.</p></div>
+        <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><ShieldCheck className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Check more than links</h2><p className="text-xs text-text-muted leading-relaxed">Inspect web addresses, email copy, SMS messages, screenshots and QR codes.</p></div>
+        <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><Sparkles className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Help improve detection</h2><p className="text-xs text-text-muted leading-relaxed">Share whether a result looks right to help improve future defensive analysis.</p></div>
+      </section>
     </div>
   );
 };

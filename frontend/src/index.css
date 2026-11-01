@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --color-page: #F6F7F9;
+  --color-page: #F4F7F8;
   --color-card: #FFFFFF;
-  --color-border: #E4E7EC;
-  --color-text-main: #101828;
-  --color-text-muted: #475467;
-  --color-brand: #0F766E;
+  --color-border: #E2E9E9;
+  --color-text-main: #102A2A;
+  --color-text-muted: #607474;
+  --color-brand: #087E76;
   
   --color-tab-active-bg: #101828;
   --color-tab-active-text: #FFFFFF;
@@ -34,6 +34,48 @@ body {
   background-color: var(--color-page);
   color: var(--color-text-main);
   -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(ellipse at 50% -25%, rgba(8, 126, 118, 0.09), transparent 52%);
+}
+
+::selection { background: #C9F1E8; color: #102A2A; }
+
+button, input, textarea, select { font: inherit; }
+
+.app-shell { min-height: 100vh; }
+.app-main { width: min(1120px, 100%); margin: 0 auto; padding: 42px 24px 64px; }
+.app-footer { border-top: 1px solid rgba(210, 223, 222, .8); background: rgba(255,255,255,.76); }
+.app-footer-inner { width: min(1120px, 100%); margin: 0 auto; padding: 20px 24px; }
+
+.site-header { height: 76px; border-bottom: 1px solid rgba(210, 223, 222, .8); background: rgba(255,255,255,.88); backdrop-filter: blur(16px); }
+.site-header-inner { width: min(1120px, 100%); margin: 0 auto; padding: 0 24px; }
+.brand-mark { background: linear-gradient(145deg, #0A968B, #076860); box-shadow: 0 5px 12px rgba(8,126,118,.22); }
+.nav-link { color: #607474; border: 1px solid transparent; }
+.nav-link:hover { color: #102A2A; background: #F4F8F7; }
+.nav-link-active { color: #087E76; background: #EAF7F4; border-color: #D7EFEB; }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #087E76; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow-dot { width: 7px; height: 7px; border-radius: 999px; background: #18A999; box-shadow: 0 0 0 4px #DFF5F0; }
+.page-title { color: #102A2A; letter-spacing: -.045em; }
+.soft-card { border: 1px solid #E2E9E9; border-radius: 20px; background: #fff; box-shadow: 0 16px 44px rgba(25, 55, 54, .055), 0 2px 6px rgba(25,55,54,.025); }
+.quiet-card { border: 1px solid #E2E9E9; border-radius: 16px; background: rgba(255,255,255,.85); }
+.icon-tile { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 13px; background: #E8F6F3; color: #087E76; }
+.button-primary { background: #087E76; box-shadow: 0 5px 12px rgba(8,126,118,.16); }
+.button-primary:hover { background: #066A64; }
+.input-control { border: 1px solid #DCE6E5; box-shadow: inset 0 1px 2px rgba(16,42,42,.025); transition: border-color .18s, box-shadow .18s; }
+.input-control:focus { border-color: #28A49A; box-shadow: 0 0 0 4px rgba(8,126,118,.11); outline: none; }
+.landing-hero { position: relative; overflow: hidden; border: 1px solid #D8E8E5; border-radius: 28px; background: linear-gradient(115deg, #F0FAF7 0%, #F9FCFB 58%, #EAF6F4 100%); }
+.landing-hero::after { content: ''; position: absolute; width: 360px; height: 360px; right: -110px; top: -180px; border: 1px solid rgba(8,126,118,.12); border-radius: 50%; box-shadow: 0 0 0 32px rgba(8,126,118,.025), 0 0 0 68px rgba(8,126,118,.02); pointer-events: none; }
+.hero-orbit { position: relative; display: grid; place-items: center; width: 156px; height: 156px; margin: 0 auto; border: 1px solid #CEE8E2; border-radius: 50%; background: rgba(255,255,255,.46); }
+.hero-orbit::before, .hero-orbit::after { content: ''; position: absolute; border: 1px solid #DCEDE9; border-radius: 50%; }
+.hero-orbit::before { inset: 15px; }
+.hero-orbit::after { inset: 31px; }
+.hero-shield { position: relative; z-index: 1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 22px; color: #fff; background: linear-gradient(145deg, #13A397, #08746D); box-shadow: 0 12px 24px rgba(8,126,118,.24); }
+
+@media (max-width: 640px) {
+  .app-main { padding: 28px 16px 44px; }
+  .site-header { height: auto; min-height: 68px; }
+  .site-header-inner { padding: 0 16px; }
+  .app-footer-inner { padding: 18px 16px; }
 }
 
 /* Remove default focus outline and replace with accessible contrast outline */

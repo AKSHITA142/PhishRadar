@@ -94,8 +94,8 @@ export const api = {
     });
   },
 
-  getHistory: (limit = 50): Promise<HistoryItem[]> => {
-    return request<HistoryItem[]>(`/api/history?limit=${limit}`, {
+  getHistory: (limit = 100, offset = 0): Promise<HistoryItem[]> => {
+    return request<HistoryItem[]>(`/api/history?limit=${limit}&offset=${offset}`, {
       method: "GET",
     });
   },

@@ -9,12 +9,9 @@ import { HowItWorksPage } from "./pages/HowItWorksPage";
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-page">
-        {/* Shared Header (64px height) */}
+      <div className="app-shell flex flex-col">
         <Header />
-
-        {/* Main Content Area (Max width 880px, centered) */}
-        <main className="flex-1 max-w-content w-full mx-auto px-4 py-8 sm:py-10">
+        <main className="app-main flex-1">
           <Routes>
             <Route path="/" element={<SubmitPage />} />
             <Route path="/result/:id" element={<ResultPage />} />
@@ -25,10 +22,10 @@ export const App: React.FC = () => {
         </main>
 
         {/* Footer */}
-        <footer className="border-t border-border bg-card py-6 mt-auto">
-          <div className="max-w-content mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
-            <p>PhishGuard Defensive Threat Analysis System &copy; {new Date().getFullYear()}</p>
-            <p>Untrusted links are never opened or executed on user hardware.</p>
+        <footer className="app-footer mt-auto">
+          <div className="app-footer-inner flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
+            <p className="font-semibold text-text-main">PhishGuard <span className="font-normal text-text-muted">© {new Date().getFullYear()}</span></p>
+            <p className="inline-flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-brand" /> Suspicious links are analyzed without opening them.</p>
           </div>
         </footer>
       </div>

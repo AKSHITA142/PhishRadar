@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { Link2, Mail, MessageSquare, Image as ImageIcon, Upload, X, AlertCircle } from "lucide-react";
+import { Link2, Mail, MessageSquare, Image as ImageIcon, Upload, X, AlertCircle, LockKeyhole } from "lucide-react";
 import type { AnalysisType, TextKind } from "../api";
 
 interface InputTabsProps {
@@ -82,10 +82,10 @@ export const InputTabs: React.FC<InputTabsProps> = ({
   };
 
   return (
-    <div className="bg-card border border-border rounded-card p-6 shadow-sm">
+    <div className="soft-card p-5 sm:p-7">
       {/* Tab Navigation */}
       <div
-        className="flex flex-wrap gap-2 mb-6"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 mb-7 rounded-2xl bg-[#F1F6F5] border border-[#E6EEED]"
         role="tablist"
         aria-label="Input content types"
       >
@@ -99,10 +99,10 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.key)}
-              className={`min-h-[44px] px-4 py-2.5 rounded-btn text-sm font-medium flex items-center gap-2 transition-all ${
+              className={`min-h-[46px] px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold justify-center flex items-center gap-2 transition-all ${
                 isActive
-                  ? "bg-[#101828] text-white shadow-sm"
-                  : "bg-white border border-[#D0D5DD] text-[#344054] hover:bg-page"
+                  ? "bg-white text-[#087E76] shadow-[0_2px_7px_rgba(16,42,42,.09)] border border-[#E4ECEA]"
+                  : "text-[#607474] hover:bg-white/70"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -119,7 +119,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
           <div>
             <label
               htmlFor="url-input"
-              className="block text-sm font-semibold text-text-main mb-2"
+              className="block text-sm font-bold text-text-main mb-2.5"
             >
               Paste the suspicious link
             </label>
@@ -129,8 +129,8 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               required
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="https://example-secure-login.com/verify"
-              className="w-full min-h-[44px] px-3.5 py-2.5 text-sm font-mono border border-border rounded-input bg-white text-text-main placeholder-text-muted focus:border-brand focus:ring-1 focus:ring-brand"
+              placeholder="https://example.com/suspicious-link"
+              className="input-control w-full min-h-[52px] px-4 py-3 text-sm font-mono rounded-xl bg-white text-text-main placeholder:text-[#97A9A8]"
             />
           </div>
         )}
@@ -151,7 +151,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               placeholder="Subject: Urgent action required on your account&#10;&#10;Dear user, we detected an unauthorized login attempt..."
-              className="w-full p-3.5 text-sm font-sans border border-border rounded-input bg-white text-text-main placeholder-text-muted focus:border-brand focus:ring-1 focus:ring-brand leading-relaxed"
+              className="input-control w-full p-4 text-sm font-sans rounded-xl bg-white text-text-main placeholder:text-[#97A9A8] leading-relaxed"
             />
           </div>
         )}
@@ -172,7 +172,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               value={smsInput}
               onChange={(e) => setSmsInput(e.target.value)}
               placeholder="USPS Alert: Package pending verification. Update delivery address at bit.ly/usps-track..."
-              className="w-full p-3.5 text-sm font-sans border border-border rounded-input bg-white text-text-main placeholder-text-muted focus:border-brand focus:ring-1 focus:ring-brand leading-relaxed"
+              className="input-control w-full p-4 text-sm font-sans rounded-xl bg-white text-text-main placeholder:text-[#97A9A8] leading-relaxed"
             />
           </div>
         )}
@@ -187,7 +187,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               onDrop={handleDrop}
               onDragOver={(e) => e.preventDefault()}
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#D0D5DD] hover:border-brand rounded-card p-6 text-center cursor-pointer transition-colors bg-page/50"
+              className="border-2 border-dashed border-[#C9DDDA] hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition-colors bg-[#F7FBFA]"
             >
               <input
                 ref={fileInputRef}
@@ -254,15 +254,15 @@ export const InputTabs: React.FC<InputTabsProps> = ({
         )}
 
         {/* Bottom Bar: Muted note & Action button */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-2 border-t border-border">
-          <p className="text-xs text-text-muted">
-            We never open the link on your device. Nothing is executed.
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-border">
+          <p className="inline-flex items-center gap-2 text-xs text-text-muted">
+            <LockKeyhole className="w-4 h-4 text-brand" /> Your submission is checked without opening links.
           </p>
 
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-btn transition-colors shadow-sm disabled:opacity-60 flex items-center justify-center gap-2"
+            className="button-primary w-full sm:w-auto min-h-[48px] px-6 py-3 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -289,7 +289,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
                 <span>Analyzing...</span>
               </>
             ) : (
-              <span>Analyze</span>
+              <span>Analyze for threats</span>
             )}
           </button>
         </div>
