@@ -48,7 +48,7 @@ export const SubmitPage: React.FC = () => {
           <span className="eyebrow"><span className="eyebrow-dot" /> Personal threat check</span>
           <div className="space-y-3">
             <h1 className="page-title max-w-2xl text-[2.4rem] sm:text-5xl font-extrabold leading-[1.06]">Pause before you click.<br /><span className="text-brand">Check it with PhishGuard.</span></h1>
-            <p className="max-w-xl text-sm sm:text-base text-text-muted leading-relaxed">Spot phishing in a suspicious link, email, text or screenshot. Get a clear risk rating and the signals behind it.</p>
+            <p className="max-w-xl text-sm sm:text-base text-text-muted leading-relaxed">Spot phishing in a suspicious link, email, or text message. Get a clear risk rating and the signals behind it.</p>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-text-muted">
             <span className="inline-flex items-center gap-2"><CircleCheck className="w-4 h-4 text-brand" /> Clear, explainable results</span>
@@ -75,7 +75,7 @@ export const SubmitPage: React.FC = () => {
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><FileText className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Understand every verdict</h2><p className="text-xs text-text-muted leading-relaxed">Plain-language warning signs help you decide what to do next with confidence.</p></div>
-        <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><ShieldCheck className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Check more than links</h2><p className="text-xs text-text-muted leading-relaxed">Inspect web addresses, email copy, SMS messages, screenshots and QR codes.</p></div>
+        <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><ShieldCheck className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Check more than links</h2><p className="text-xs text-text-muted leading-relaxed">Inspect web addresses, email copy, and SMS messages.</p></div>
         <div className="quiet-card p-5 space-y-3"><div className="icon-tile"><Sparkles className="w-5 h-5" /></div><h2 className="text-sm font-bold text-text-main">Help improve detection</h2><p className="text-xs text-text-muted leading-relaxed">Share whether a result looks right to help improve future defensive analysis.</p></div>
       </section>
     </div>

@@ -70,7 +70,7 @@ export const HowItWorksPage: React.FC = () => {
           Ready to verify a suspicious item?
         </h2>
         <p className="text-sm text-text-muted max-w-md mx-auto">
-          Test any link, email copy, SMS, or QR screenshot now to see our detection signals in action.
+          Test any link, email copy, or SMS now to see our detection signals in action.
         </p>
         <div>
           <Link

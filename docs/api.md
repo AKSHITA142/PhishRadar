@@ -1,7 +1,7 @@
 # PhishGuard API Contract
 
 ## Base URL
-Default: `http://localhost:8000`
+The frontend uses same-origin `/api` paths by default. For a separately hosted API, set `VITE_API_URL` to its origin (with or without a trailing `/api`). The Vite development proxy targets `http://127.0.0.1:8000` by default; override it with `VITE_API_URL` or `BACKEND_URL`. Set backend `CORS_ORIGINS` to a comma-separated list of allowed frontend origins only when the frontend calls the API directly.
 
 ---
 
@@ -10,7 +10,7 @@ Default: `http://localhost:8000`
 ### 1. Analyze Submission
 `POST /api/analyze`
 
-Analyzes an untrusted URL, plain text message (email/SMS), or image screenshot.
+Analyzes an untrusted URL or plain text message (email/SMS). Image payloads return `501 Not Implemented` until OCR and QR decoding are configured; the current backend does not extract image content.
 
 #### Request Body
 ```json
@@ -24,7 +24,7 @@ Analyzes an untrusted URL, plain text message (email/SMS), or image screenshot.
 - `content`: Required.
   - For `"url"`: Valid HTTP/HTTPS URL (max 2048 chars).
   - For `"text"`: Raw message body (max 10,000 chars).
-  - For `"image"`: Base64 data URL (PNG/JPEG, max 5 MB).
+  - For `"image"`: Base64 data URL (PNG/JPEG, max 5 MB); currently returns `501`.
 - `text_kind`: Optional (only used when `type` is `"text"`). Default: `"email"`.
 
 #### Response `200 OK`
@@ -77,12 +77,13 @@ Allows users to confirm or dispute a verdict to assist future model retraining.
 ---
 
 ### 3. Submission History
-`GET /api/history?limit=50`
+`GET /api/history?limit=100&offset=0`
 
 Retrieves past submission previews and user feedback.
 
 #### Query Parameters
-- `limit`: Optional integer between 1 and 100 (default: 50).
+- `limit`: Optional integer between 1 and 500 (default: 100).
+- `offset`: Optional integer 0 or greater (default: 0).
 
 #### Response `200 OK`
 ```json

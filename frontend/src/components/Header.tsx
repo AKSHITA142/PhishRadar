@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ShieldCheck, ArrowUpRight } from "lucide-react";
+import { ShieldCheck, ArrowUpRight, Menu, X } from "lucide-react";
 
 export const Header: React.FC = () => {
   const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
   const navLinks = [
     { name: "Analyze", path: "/" },
@@ -27,7 +30,7 @@ export const Header: React.FC = () => {
         </Link>
 
         {/* Navigation */}
-        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Main Navigation">
+        <nav className="hidden sm:flex items-center gap-1 sm:gap-2" aria-label="Main Navigation">
           {navLinks.map((link) => {
             const isActive = link.path === "/" ? location.pathname === "/" : location.pathname.startsWith(link.path);
             return (
@@ -44,7 +47,37 @@ export const Header: React.FC = () => {
             Analyze now <ArrowUpRight className="w-4 h-4" />
           </Link>
         </nav>
+        <button
+          type="button"
+          className="sm:hidden inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-border text-text-main"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
+      {isMenuOpen && (
+        <nav id="mobile-navigation" className="sm:hidden absolute inset-x-0 top-full border-b border-border bg-card px-4 py-3 shadow-xl" aria-label="Mobile Navigation">
+          {navLinks.map((link) => {
+            const isActive = link.path === "/" ? location.pathname === "/" : location.pathname.startsWith(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setIsMenuOpen(false)}
+                className={`nav-link ${isActive ? "nav-link-active" : ""} flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
+          <Link to="/" onClick={() => setIsMenuOpen(false)} className="button-primary mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white">
+            Analyze now <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </nav>
+      )}
     </header>
   );
 };

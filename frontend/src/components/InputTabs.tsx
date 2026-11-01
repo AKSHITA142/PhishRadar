@@ -1,5 +1,5 @@
-import React, { useState, useRef } from "react";
-import { Link2, Mail, MessageSquare, Image as ImageIcon, Upload, X, AlertCircle, LockKeyhole } from "lucide-react";
+import React, { useState } from "react";
+import { Link2, Mail, MessageSquare, Image as ImageIcon, AlertCircle, LockKeyhole } from "lucide-react";
 import type { AnalysisType, TextKind } from "../api";
 
 interface InputTabsProps {
@@ -19,10 +19,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
   const [urlInput, setUrlInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [smsInput, setSmsInput] = useState("");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageError, setImageError] = useState<string | null>(null);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const tabs: { key: TabKey; label: string; icon: React.FC<{ className?: string }> }[] = [
     { key: "url", label: "URL", icon: Link2 },
@@ -30,34 +26,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
     { key: "sms", label: "SMS text", icon: MessageSquare },
     { key: "image", label: "Screenshot or QR", icon: ImageIcon },
   ];
-
-  const handleFile = (file: File) => {
-    setImageError(null);
-    if (!["image/png", "image/jpeg", "image/jpg"].includes(file.type)) {
-      setImageError("Please upload a PNG or JPEG image only.");
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError("Image size must be less than 5 MB.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.onerror = () => {
-      setImageError("Failed to read image file.");
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,12 +40,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
     } else if (activeTab === "sms") {
       if (!smsInput.trim()) return;
       onAnalyze({ type: "text", content: smsInput.trim(), text_kind: "sms" });
-    } else if (activeTab === "image") {
-      if (!imagePreview) {
-        setImageError("Please select or drop an image first.");
-        return;
-      }
-      onAnalyze({ type: "image", content: imagePreview });
     }
   };
 
@@ -107,7 +69,8 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <span className="sm:hidden">{tab.key === "image" ? "Image" : tab.label}</span>
+              <span className="hidden sm:inline">{tab.label}</span>
             </button>
           );
         })}
@@ -180,66 +143,11 @@ export const InputTabs: React.FC<InputTabsProps> = ({
 
         {/* Screenshot / QR Input */}
         {activeTab === "image" && (
-          <div className="space-y-3">
-            <label className="block text-sm font-semibold text-text-main">
-              Upload screenshot or QR code
-            </label>
-            <div
-              onDrop={handleDrop}
-              onDragOver={(e) => e.preventDefault()}
-              onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#28505B] hover:border-[#43C8D8] hover:shadow-[0_0_24px_rgba(67,200,216,.18)] rounded-2xl p-6 text-center cursor-pointer transition-colors bg-[#050D13]"
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg"
-                className="hidden"
-                onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-              />
-
-              {imagePreview ? (
-                <div className="relative inline-block group">
-                  <img
-                    src={imagePreview}
-                    alt="Uploaded screenshot preview"
-                    className="max-h-56 rounded border border-border mx-auto object-contain"
-                  />
-                  <button
-                    type="button"
-                    aria-label="Remove uploaded image"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setImagePreview(null);
-                    }}
-                    className="absolute -top-2 -right-2 bg-[#FF1738] text-white p-1 rounded-full shadow-[0_0_16px_rgba(255,23,56,.5)] hover:bg-[#D90028] transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2 py-4">
-                  <div className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center text-text-muted">
-                    <Upload className="w-6 h-6 text-brand" />
-                  </div>
-                  <div>
-                    <span className="text-sm font-semibold text-brand">
-                      Click to upload
-                    </span>{" "}
-                    <span className="text-sm text-text-muted">or drag and drop</span>
-                  </div>
-                  <p className="text-xs text-text-muted">
-                    PNG or JPEG only (max 5 MB)
-                  </p>
-                </div>
-              )}
-            </div>
-            {imageError && (
-              <p className="text-xs text-verdict-phishingText flex items-center gap-1">
-                <AlertCircle className="w-3.5 h-3.5" />
-                <span>{imageError}</span>
-              </p>
-            )}
+          <div className="flex min-h-36 items-start gap-3 rounded-2xl border border-border bg-card p-5 text-sm text-text-muted">
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+            <p>
+              Screenshot and QR analysis is not configured on this backend yet. Paste the extracted link or message into the URL, Email, or SMS tab to check it.
+            </p>
           </div>
         )}
 
@@ -262,7 +170,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || activeTab === "image"}
             className="button-primary w-full sm:w-auto min-h-[48px] px-6 py-3 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {isLoading ? (
@@ -289,6 +197,8 @@ export const InputTabs: React.FC<InputTabsProps> = ({
                 </svg>
                 <span>Analyzing...</span>
               </>
+            ) : activeTab === "image" ? (
+              <span>Image analysis unavailable</span>
             ) : (
               <span>Analyze for threats</span>
             )}

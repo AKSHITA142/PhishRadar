@@ -34,16 +34,17 @@ app = FastAPI(
 )
 
 # Configure CORS from environment variable
-cors_env = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173")
+cors_env = os.getenv("CORS_ORIGINS", "")
 origins = [origin.strip() for origin in cors_env.split(",") if origin.strip()]
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins if origins else ["*"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],
-)
+if origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
+    )
 
 # Include main router
 app.include_router(router)
@@ -54,18 +55,24 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-if frontend_dist.exists():
+frontend_root = frontend_dist.resolve()
+frontend_index = frontend_root / "index.html"
+if frontend_index.is_file():
     if (frontend_dist / "assets").exists():
         app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="assets")
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
-        if full_path.startswith("api"):
+        if full_path == "api" or full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API endpoint not found")
-        target_file = frontend_dist / full_path
+        target_file = (frontend_root / full_path).resolve()
+        try:
+            target_file.relative_to(frontend_root)
+        except ValueError:
+            return FileResponse(frontend_index)
         if target_file.is_file():
             return FileResponse(target_file)
-        return FileResponse(frontend_dist / "index.html")
+        return FileResponse(frontend_index)
 
 
 # Consistent JSON error handlers

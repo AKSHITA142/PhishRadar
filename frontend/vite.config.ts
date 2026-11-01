@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   // Centralized .env directory at project root
   const rootDir = path.resolve(import.meta.dirname, '..')
   const env = loadEnv(mode, rootDir, '')
-  const backendTarget = env.VITE_API_URL || env.BACKEND_URL || 'http://127.0.0.1:8000'
+  const backendTarget = (env.VITE_API_URL || env.BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/api\/?$/, '')
 
   return {
     envDir: rootDir,

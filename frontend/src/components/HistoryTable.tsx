@@ -37,7 +37,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
           No submissions yet
         </h3>
         <p className="text-sm text-text-muted mb-4 max-w-sm mx-auto">
-          Whenever you analyze a URL, message, or screenshot, it will appear here with its threat assessment.
+          Whenever you analyze a URL or message, it will appear here with its threat assessment.
         </p>
         <Link
           to="/"
@@ -178,7 +178,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
             <span className="hidden sm:inline">Prev</span>
           </button>
 
-          <div className="flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1">
             {getPageNumbers().map((p, idx) => {
               if (p === "...") {
                 return (
