@@ -47,7 +47,8 @@ export interface HealthResponse {
   status: string;
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL || "";
+const rawBaseUrl = import.meta.env.VITE_API_URL || "";
+const BASE_URL = typeof rawBaseUrl === "string" ? rawBaseUrl.replace(/\/+$/, "") : "";
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${BASE_URL}${endpoint}`;
