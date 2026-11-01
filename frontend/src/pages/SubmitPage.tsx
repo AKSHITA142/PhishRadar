@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { InputTabs } from "../components/InputTabs";
 import { api, type AnalysisType, type TextKind } from "../api";
 import { FileText, ShieldCheck, Sparkles, LockKeyhole, ScanSearch, CircleCheck } from "lucide-react";
+import { useThreatTheme } from "../ThreatThemeContext";
 
 export const SubmitPage: React.FC = () => {
   const navigate = useNavigate();
+  const { setThreatState } = useThreatTheme();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -19,6 +21,7 @@ export const SubmitPage: React.FC = () => {
 
     try {
       const response = await api.analyze(payload);
+      setThreatState(response.verdict === "phishing" ? "danger" : response.verdict === "suspicious" ? "suspicious" : "safe");
       // Navigate to Result page passing the response & submitted content via router state
       navigate(`/result/${response.submission_id}`, {
         state: {
@@ -47,7 +50,7 @@ export const SubmitPage: React.FC = () => {
             <h1 className="page-title max-w-2xl text-[2.4rem] sm:text-5xl font-extrabold leading-[1.06]">Pause before you click.<br /><span className="text-brand">Check it with PhishGuard.</span></h1>
             <p className="max-w-xl text-sm sm:text-base text-text-muted leading-relaxed">Spot phishing in a suspicious link, email, text or screenshot. Get a clear risk rating and the signals behind it.</p>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#42615F]">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-text-muted">
             <span className="inline-flex items-center gap-2"><CircleCheck className="w-4 h-4 text-brand" /> Clear, explainable results</span>
             <span className="inline-flex items-center gap-2"><LockKeyhole className="w-4 h-4 text-brand" /> Links stay unopened</span>
           </div>
@@ -57,7 +60,7 @@ export const SubmitPage: React.FC = () => {
           <div className="quiet-card flex items-center gap-3 px-4 py-3 shadow-sm">
             <div className="icon-tile !w-9 !h-9 !rounded-xl"><ScanSearch className="w-[18px] h-[18px]" /></div>
             <div><p className="text-xs font-bold text-text-main">Private by design</p><p className="text-[11px] text-text-muted mt-0.5">Static analysis. No risky clicks.</p></div>
-            <span className="ml-2 w-2 h-2 rounded-full bg-[#21A67A]" />
+            <span className="theme-status-dot ml-2 w-2 h-2 rounded-full bg-[#00C458] shadow-[0_0_12px_rgba(0,196,88,.72)]" />
           </div>
         </div>
       </section>

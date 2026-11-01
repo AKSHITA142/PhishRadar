@@ -75,7 +75,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-border bg-[#F5F9F8] text-[10px] font-bold text-text-muted uppercase tracking-wider">
+            <tr className="border-b border-border bg-[#211018] text-[10px] font-bold text-text-muted uppercase tracking-wider">
               <th className="py-3 px-4">Submitted Preview</th>
               <th className="py-3 px-4">Type</th>
               <th className="py-3 px-4">Verdict</th>
@@ -88,7 +88,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
             {paginatedItems.map((item) => (
               <tr
                 key={item.submission_id}
-                className="hover:bg-[#F7FAF9] transition-colors"
+                className="hover:bg-[#211018] transition-colors"
               >
                 <td className="py-3.5 px-4 font-mono text-xs text-text-main max-w-xs truncate" title={item.preview}>
                   {item.preview || "—"}
@@ -137,7 +137,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 border-t border-border bg-[#FAFCFB] text-xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 border-t border-border bg-[#0B0408] text-xs">
         {/* Results Counter & Rows Per Page */}
         <div className="flex flex-wrap items-center gap-4 text-text-muted">
           <span>
@@ -155,7 +155,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
                 setCurrentPage(1);
               }}
               aria-label="Rows per page"
-              className="bg-white border border-[#D0D5DD] text-text-main rounded-btn px-2 py-1 text-xs focus:border-brand focus:ring-1 focus:ring-brand outline-none cursor-pointer"
+              className="bg-[#211018] border border-border text-text-main rounded-btn px-2 py-1 text-xs focus:border-brand focus:ring-1 focus:ring-brand outline-none cursor-pointer"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
@@ -172,7 +172,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={validPage <= 1}
             aria-label="Previous page"
-            className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-btn border border-[#D0D5DD] bg-white text-text-main hover:bg-page transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+            className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-btn border border-border bg-[#211018] text-text-main hover:bg-page transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Prev</span>
@@ -198,8 +198,8 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
                   aria-label={`Page ${pageNum}`}
                   className={`min-w-[32px] h-[32px] px-2 py-1 text-xs rounded-btn transition-colors ${
                     isActive
-                      ? "bg-[#101828] text-white shadow-sm font-semibold"
-                      : "bg-white border border-[#D0D5DD] text-text-main hover:bg-page shadow-sm"
+                      ? "pagination-current bg-[#43C8D8] text-[#031116] shadow-[0_0_16px_rgba(67,200,216,.36)] font-semibold"
+                      : "bg-[#211018] border border-border text-text-main hover:bg-page shadow-sm"
                   }`}
                 >
                   {pageNum}
@@ -213,7 +213,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({ items, isLoading }) 
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={validPage >= totalPages}
             aria-label="Next page"
-            className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-btn border border-[#D0D5DD] bg-white text-text-main hover:bg-page transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+            className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-btn border border-border bg-[#211018] text-text-main hover:bg-page transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-3.5 h-3.5" />

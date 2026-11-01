@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useLayoutEffect, useMemo } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, AlertTriangle, ShieldCheck, CircleHelp } from "lucide-react";
 import type { AnalyzeResponse } from "../api";
@@ -6,10 +6,12 @@ import { VerdictBadge } from "../components/VerdictBadge";
 import { RiskMeter } from "../components/RiskMeter";
 import { SignalList } from "../components/SignalList";
 import { FeedbackBar } from "../components/FeedbackBar";
+import { useThreatTheme } from "../ThreatThemeContext";
 
 export const ResultPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
+  const { setThreatState } = useThreatTheme();
 
   const stateData = location.state as {
     result?: AnalyzeResponse;
@@ -54,6 +56,11 @@ export const ResultPage: React.FC = () => {
     return null;
   }, [stateData]);
 
+  useLayoutEffect(() => {
+    if (!result) return;
+    setThreatState(result.verdict === "phishing" ? "danger" : result.verdict === "suspicious" ? "suspicious" : "safe");
+  }, [result, setThreatState]);
+
   const rawContent = stateData?.submittedContent || stateData?.submission?.preview || "";
   const submissionType = stateData?.type || "url";
 
@@ -87,7 +94,7 @@ export const ResultPage: React.FC = () => {
   if (!result) {
     return (
       <div className="bg-card border border-border rounded-card p-10 text-center space-y-4">
-        <div className="w-12 h-12 bg-[#FEF3F2] border border-[#FECDCA] text-verdict-phishingText rounded-full flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 bg-[#25090F] border border-[#761729] text-verdict-phishingText rounded-full flex items-center justify-center mx-auto shadow-[0_0_24px_rgba(255,23,56,.2)]">
           <AlertTriangle className="w-6 h-6" />
         </div>
         <h2 className="text-lg font-bold text-text-main">Result details unavailable</h2>
@@ -127,14 +134,14 @@ export const ResultPage: React.FC = () => {
           <span className="eyebrow mb-2">
             <span className="eyebrow-dot" /> Analysis complete · {submissionType}
           </span>
-          <div className="p-4 sm:p-5 bg-[#F5F9F8] rounded-2xl border border-[#E4ECEA] overflow-x-auto">
+          <div className="p-4 sm:p-5 bg-[#0B0408] rounded-2xl border border-border overflow-x-auto">
             {highlightedUrl ? (
               <p className="font-mono text-sm break-all leading-relaxed">
                 {highlightedUrl.map((part, idx) =>
                   part.isRisky ? (
                     <mark
                       key={idx}
-                      className="bg-[#FEE4E2] text-[#B42318] px-1 py-0.5 rounded font-bold"
+                      className="bg-[#350810] text-[#FF334E] px-1 py-0.5 rounded font-bold shadow-[0_0_12px_rgba(255,23,56,.2)]"
                       title="Deceptive / suspicious token flagged"
                     >
                       {part.text}
@@ -194,10 +201,10 @@ export const ResultPage: React.FC = () => {
 
       {/* Card 3: What To Do Next (Advice) */}
       <div
-        className={`rounded-[20px] p-5 sm:p-7 border shadow-sm space-y-3 ${
+        className={`result-advice rounded-[20px] p-5 sm:p-7 border shadow-sm space-y-3 ${
           isPhishing
-            ? "bg-[#FEF3F2] border-[#FECDCA] text-[#7A271A]"
-            : "bg-[#EFF8F5] border-[#D7EBE5] text-text-main"
+            ? "bg-[#25090F] border-[#761729] text-[#FF526B] shadow-[0_0_24px_rgba(255,23,56,.16)]"
+            : "bg-[#211018] border-border text-text-main"
         }`}
       >
         <h3 className="inline-flex items-center gap-2 text-base font-bold">

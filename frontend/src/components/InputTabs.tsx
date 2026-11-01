@@ -85,7 +85,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
     <div className="soft-card p-5 sm:p-7">
       {/* Tab Navigation */}
       <div
-        className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 mb-7 rounded-2xl bg-[#F1F6F5] border border-[#E6EEED]"
+        className="input-tab-list grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 mb-7 rounded-2xl bg-[#0B0408] border border-border"
         role="tablist"
         aria-label="Input content types"
       >
@@ -98,11 +98,12 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               type="button"
               role="tab"
               aria-selected={isActive}
+              data-selected={isActive}
               onClick={() => setActiveTab(tab.key)}
-              className={`min-h-[46px] px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold justify-center flex items-center gap-2 transition-all ${
+              className={`input-tab min-h-[46px] px-2 sm:px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold justify-center flex items-center gap-2 transition-all ${
                 isActive
-                  ? "bg-white text-[#087E76] shadow-[0_2px_7px_rgba(16,42,42,.09)] border border-[#E4ECEA]"
-                  : "text-[#607474] hover:bg-white/70"
+                  ? "bg-[#10313A] text-[#67DCE8] shadow-[0_0_18px_rgba(67,200,216,.18)] border border-[#286071]"
+                  : "text-text-muted hover:bg-[#10202A]"
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -130,7 +131,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://example.com/suspicious-link"
-              className="input-control w-full min-h-[52px] px-4 py-3 text-sm font-mono rounded-xl bg-white text-text-main placeholder:text-[#97A9A8]"
+              className="input-control w-full min-h-[52px] px-4 py-3 text-sm font-mono rounded-xl placeholder:text-[#717D8D]"
             />
           </div>
         )}
@@ -151,7 +152,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               placeholder="Subject: Urgent action required on your account&#10;&#10;Dear user, we detected an unauthorized login attempt..."
-              className="input-control w-full p-4 text-sm font-sans rounded-xl bg-white text-text-main placeholder:text-[#97A9A8] leading-relaxed"
+              className="input-control w-full p-4 text-sm font-sans rounded-xl placeholder:text-[#717D8D] leading-relaxed"
             />
           </div>
         )}
@@ -172,7 +173,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               value={smsInput}
               onChange={(e) => setSmsInput(e.target.value)}
               placeholder="USPS Alert: Package pending verification. Update delivery address at bit.ly/usps-track..."
-              className="input-control w-full p-4 text-sm font-sans rounded-xl bg-white text-text-main placeholder:text-[#97A9A8] leading-relaxed"
+              className="input-control w-full p-4 text-sm font-sans rounded-xl placeholder:text-[#717D8D] leading-relaxed"
             />
           </div>
         )}
@@ -187,7 +188,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               onDrop={handleDrop}
               onDragOver={(e) => e.preventDefault()}
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#C9DDDA] hover:border-brand rounded-2xl p-6 text-center cursor-pointer transition-colors bg-[#F7FBFA]"
+              className="border-2 border-dashed border-[#28505B] hover:border-[#43C8D8] hover:shadow-[0_0_24px_rgba(67,200,216,.18)] rounded-2xl p-6 text-center cursor-pointer transition-colors bg-[#050D13]"
             >
               <input
                 ref={fileInputRef}
@@ -211,14 +212,14 @@ export const InputTabs: React.FC<InputTabsProps> = ({
                       e.stopPropagation();
                       setImagePreview(null);
                     }}
-                    className="absolute -top-2 -right-2 bg-text-main text-white p-1 rounded-full shadow hover:bg-black transition-colors"
+                    className="absolute -top-2 -right-2 bg-[#FF1738] text-white p-1 rounded-full shadow-[0_0_16px_rgba(255,23,56,.5)] hover:bg-[#D90028] transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2 py-4">
-                  <div className="w-12 h-12 rounded-full bg-white border border-border flex items-center justify-center text-text-muted">
+                  <div className="w-12 h-12 rounded-full bg-card border border-border flex items-center justify-center text-text-muted">
                     <Upload className="w-6 h-6 text-brand" />
                   </div>
                   <div>
@@ -245,7 +246,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
         {/* Global Error Banner */}
         {errorMessage && (
           <div
-            className="p-3.5 rounded-btn bg-[#FEF3F2] border border-[#FECDCA] text-verdict-phishingText text-sm flex items-start gap-2.5"
+            className="p-3.5 rounded-btn bg-[#25090F] border border-[#761729] text-verdict-phishingText text-sm flex items-start gap-2.5 shadow-[0_0_20px_rgba(255,23,56,.12)]"
             role="alert"
           >
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />

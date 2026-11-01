@@ -46,7 +46,7 @@ export const HistoryPage: React.FC = () => {
           type="button"
           onClick={fetchHistory}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl border border-[#DCE6E5] bg-white text-text-main hover:bg-[#F7FAF9] transition-colors self-start sm:self-auto disabled:opacity-50 shadow-sm"
+          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold rounded-xl border border-border bg-card text-text-main hover:bg-[#211018] transition-colors self-start sm:self-auto disabled:opacity-50 shadow-sm"
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           <span>Refresh</span>
@@ -55,7 +55,7 @@ export const HistoryPage: React.FC = () => {
 
       {errorMessage && (
         <div
-          className="p-4 rounded-btn bg-[#FEF3F2] border border-[#FECDCA] text-verdict-phishingText text-sm"
+          className="p-4 rounded-btn bg-[#25090F] border border-[#761729] text-verdict-phishingText text-sm shadow-[0_0_22px_rgba(255,23,56,.14)]"
           role="alert"
         >
           {errorMessage}
