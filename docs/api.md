@@ -35,8 +35,12 @@ Analyzes an untrusted URL or plain text message (email/SMS). Image payloads retu
   "risk_score": 87.0,
   "signals": [
     {
-      "name": "Deceptive keyword in URL",
-      "explanation": "The URL contains sensitive credential-targeting words ('login', 'verify').",
+      "code": "url_model:num_subdomains",
+      "source": "url_model",
+      "direction": "raises_risk",
+      "contribution": 0.42,
+      "name": "Number of subdomains (observed: 4)",
+      "explanation": "This feature increased the phishing score in the trained url model.",
       "impact": "high"
     }
   ],
@@ -46,7 +50,7 @@ Analyzes an untrusted URL or plain text message (email/SMS). Image payloads retu
 
 - `verdict`: `"phishing"` (score 70-100), `"suspicious"` (score 40-69), or `"safe"` (score 0-39).
 - `risk_score`: Float between 0.0 and 100.0.
-- `signals`: Array of signal objects with `name`, `explanation`, and `impact` (`"high"`, `"medium"`, or `"low"`).
+- `signals`: Array of signal objects with `name`, `explanation`, and `impact` (`"high"`, `"medium"`, or `"low"`). Model-backed signals may also include a stable `code`, `source`, `direction` (`"raises_risk"` or `"lowers_risk"`), and signed `contribution` to the model's phishing logit. Contributions explain model influence; they do not establish intent or causation.
 - `advice`: Clear plain-language guidance based on the verdict.
 
 ---

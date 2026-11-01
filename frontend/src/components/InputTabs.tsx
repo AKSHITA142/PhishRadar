@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link2, Mail, MessageSquare, Image as ImageIcon, AlertCircle, LockKeyhole } from "lucide-react";
+import { Link2, Mail, MessageSquare, AlertCircle, LockKeyhole } from "lucide-react";
 import type { AnalysisType, TextKind } from "../api";
 
 interface InputTabsProps {
@@ -8,7 +8,7 @@ interface InputTabsProps {
   errorMessage: string | null;
 }
 
-type TabKey = "url" | "email" | "sms" | "image";
+type TabKey = "url" | "email" | "sms";
 
 export const InputTabs: React.FC<InputTabsProps> = ({
   onAnalyze,
@@ -24,7 +24,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
     { key: "url", label: "URL", icon: Link2 },
     { key: "email", label: "Email text", icon: Mail },
     { key: "sms", label: "SMS text", icon: MessageSquare },
-    { key: "image", label: "Screenshot or QR", icon: ImageIcon },
   ];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,7 +46,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
     <div className="soft-card p-5 sm:p-7">
       {/* Tab Navigation */}
       <div
-        className="input-tab-list grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 mb-7 rounded-2xl bg-[#0B0408] border border-border"
+        className="input-tab-list grid grid-cols-2 sm:grid-cols-3 gap-2 p-1.5 mb-7 rounded-2xl bg-[#0B0408] border border-border"
         role="tablist"
         aria-label="Input content types"
       >
@@ -69,8 +68,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
               }`}
             >
               <Icon className="w-4 h-4" />
-              <span className="sm:hidden">{tab.key === "image" ? "Image" : tab.label}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -141,16 +139,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
           </div>
         )}
 
-        {/* Screenshot / QR Input */}
-        {activeTab === "image" && (
-          <div className="flex min-h-36 items-start gap-3 rounded-2xl border border-border bg-card p-5 text-sm text-text-muted">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-            <p>
-              Screenshot and QR analysis is not configured on this backend yet. Paste the extracted link or message into the URL, Email, or SMS tab to check it.
-            </p>
-          </div>
-        )}
-
         {/* Global Error Banner */}
         {errorMessage && (
           <div
@@ -170,7 +158,7 @@ export const InputTabs: React.FC<InputTabsProps> = ({
 
           <button
             type="submit"
-            disabled={isLoading || activeTab === "image"}
+            disabled={isLoading}
             className="button-primary w-full sm:w-auto min-h-[48px] px-6 py-3 text-white text-sm font-bold rounded-xl transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
           >
             {isLoading ? (
@@ -197,8 +185,6 @@ export const InputTabs: React.FC<InputTabsProps> = ({
                 </svg>
                 <span>Analyzing...</span>
               </>
-            ) : activeTab === "image" ? (
-              <span>Image analysis unavailable</span>
             ) : (
               <span>Analyze for threats</span>
             )}

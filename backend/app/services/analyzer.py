@@ -1,6 +1,6 @@
 import json
 import re
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 from sqlalchemy.orm import Session
 
 # Import ONLY the single ML stub entrypoint
@@ -53,6 +53,21 @@ def combine_scores(scores: List[float]) -> float:
     return round(min(max(combined, 0.0), 100.0), 1)
 
 
+def _prefix_signal(signal: dict, prefix: str, *, source: Optional[str] = None) -> dict:
+    """Add component context without discarding model-attribution metadata."""
+    result = {
+        "name": f"{prefix}: {signal['name']}",
+        "explanation": signal["explanation"],
+        "impact": signal["impact"],
+    }
+    for key in ("code", "direction", "contribution"):
+        if key in signal:
+            result[key] = signal[key]
+    if source or signal.get("source"):
+        result["source"] = source or signal["source"]
+    return result
+
+
 def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
     submission_type = request.type
     content = request.content
@@ -101,11 +116,11 @@ def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
 
             display_link = link if len(link) <= 35 else f"{link[:32]}..."
             for sig in url_res.get("signals", []):
-                all_signals.append({
-                    "name": f"Embedded Link ({display_link}): {sig['name']}",
-                    "explanation": sig["explanation"],
-                    "impact": sig["impact"],
-                })
+                all_signals.append(_prefix_signal(
+                    sig,
+                    f"Embedded link ({display_link})",
+                    source="embedded_url_model",
+                ))
 
     elif submission_type == "image":
         # Decode and run OCR/QR stub
@@ -119,21 +134,13 @@ def analyze_submission(request: AnalyzeRequest, db: Session) -> AnalyzeResponse:
             text_res = predict("email", extracted_text)
             collected_scores.append(text_res.get("score", 0.0))
             for sig in text_res.get("signals", []):
-                all_signals.append({
-                    "name": f"Screenshot Text: {sig['name']}",
-                    "explanation": sig["explanation"],
-                    "impact": sig["impact"],
-                })
+                all_signals.append(_prefix_signal(sig, "Screenshot text"))
 
         for qr_url in qr_urls:
             url_res = predict("url", qr_url)
             collected_scores.append(url_res.get("score", 0.0))
             for sig in url_res.get("signals", []):
-                all_signals.append({
-                    "name": f"QR Code Destination: {sig['name']}",
-                    "explanation": f"Decoded QR URL ({qr_url[:40]}...): {sig['explanation']}",
-                    "impact": sig["impact"],
-                })
+                all_signals.append(_prefix_signal(sig, f"QR destination ({qr_url[:40]}...)", source="embedded_url_model"))
 
         preview = (f"[Image: {len(image_bytes)} bytes] " + (extracted_text or ""))[:200]
 

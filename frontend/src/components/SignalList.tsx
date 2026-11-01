@@ -37,6 +37,14 @@ export const SignalList: React.FC<SignalListProps> = ({ signals }) => {
       {signals.map((signal, index) => {
         const impact = (signal.impact || "low").toLowerCase() as ImpactLevel;
         const style = impactStyles[impact] || impactStyles.low;
+        const lowersRisk = signal.direction === "lowers_risk";
+        const sourceLabel: Record<string, string> = {
+          email_model: "Email model",
+          url_model: "URL model",
+          embedded_url_model: "Embedded URL model",
+          sms_model: "SMS model",
+          sms_policy: "SMS policy",
+        };
 
         return (
           <div
@@ -48,17 +56,23 @@ export const SignalList: React.FC<SignalListProps> = ({ signals }) => {
               <h4 className="text-sm font-semibold text-text-main">
                 {signal.name}
               </h4>
+              {signal.source && (
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
+                  {sourceLabel[signal.source] || signal.source.replaceAll("_", " ")}
+                  {signal.direction && ` · ${lowersRisk ? "lowered risk" : "raised risk"}`}
+                </p>
+              )}
               <p className="text-sm text-text-muted leading-relaxed">
                 {signal.explanation}
               </p>
             </div>
             <div className="shrink-0">
               <span
-                className={`inline-block px-2.5 py-0.5 text-xs font-bold uppercase rounded border ${style.bg} ${style.text} ${style.border}`}
+                className={`inline-block px-2.5 py-0.5 text-xs font-bold uppercase rounded border ${lowersRisk ? "bg-[#10251D] text-[#72D6A3] border-[#245B41]" : `${style.bg} ${style.text} ${style.border}`}`}
                 data-impact={impact}
-                title={`Risk Impact: ${impact}`}
+                title={lowersRisk ? "This evidence lowered the model's phishing score" : `Risk impact: ${impact}`}
               >
-                {impact}
+                {lowersRisk ? "Reduced risk" : impact}
               </span>
             </div>
           </div>

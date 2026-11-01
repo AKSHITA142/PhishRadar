@@ -191,7 +191,7 @@ export const ResultPage: React.FC = () => {
             Signals behind this result
           </h3>
           <p className="text-xs text-text-muted mt-0.5">
-            Review the indicators that contributed to this assessment.
+            These are the strongest features that moved the model score. They show model influence, not proof of intent.
           </p>
           </div>
         </div>

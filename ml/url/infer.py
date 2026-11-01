@@ -4,6 +4,7 @@ from typing import Dict, Any, List, Optional
 import joblib
 import pandas as pd
 
+from ..attribution import attribution_signals, linear_attributions
 from .features import extract_url_features
 
 # Resolve artifact paths relative to project ml directory, not cwd
@@ -45,77 +46,37 @@ def load_artifacts() -> tuple:
     return _loaded_model, _loaded_config
 
 
-def _generate_feature_signals(features: Dict[str, Any], phishing_prob: float) -> List[Dict[str, str]]:
-    """Generates truthful, feature-supported explanations based strictly on extracted URL properties."""
-    signals = []
+_FEATURE_LABELS = {
+    "url_length": "URL length",
+    "domain_length": "Host name length",
+    "is_domain_ip": "Host is a numeric IP address",
+    "tld_length": "Top-level domain length",
+    "num_subdomains": "Number of subdomains",
+    "num_letters": "Letter count",
+    "letter_ratio": "Letter ratio",
+    "num_digits": "Digit count",
+    "digit_ratio": "Digit ratio",
+    "num_equals": "Equals sign count",
+    "num_question_marks": "Question mark count",
+    "num_ampersands": "Ampersand count",
+    "num_special_chars": "Special character count",
+    "special_char_ratio": "Special character ratio",
+    "has_at_symbol": "At sign in URL authority",
+    "percent_encoding_count": "Percent-encoded character count",
+    "has_obfuscation": "URL obfuscation feature",
+}
 
-    # 1. IP address in domain
-    if features.get("is_domain_ip") == 1:
-        signals.append({
-            "name": "Host is an IP address",
-            "explanation": "The URL host is a raw numerical IP address rather than a registered domain name.",
-            "impact": "high",
-        })
 
-    # 2. Obfuscation (@ symbol or percent encoding)
-    if features.get("has_at_symbol") == 1:
-        signals.append({
-            "name": "Userinfo '@' token in authority",
-            "explanation": "URL contains an '@' delimiter in the authority component, commonly used to conceal the actual destination host.",
-            "impact": "high",
-        })
-    elif features.get("percent_encoding_count", 0) > 0:
-        count = features["percent_encoding_count"]
-        signals.append({
-            "name": "Percent-encoded characters",
-            "explanation": f"URL contains {count} percent-encoded escape sequence(s) (%XX) which can be used to obfuscate suspicious keywords.",
-            "impact": "medium",
-        })
-
-    # 3. Subdomain depth
-    subdomains = features.get("num_subdomains", 0)
-    if subdomains >= 3:
-        signals.append({
-            "name": "Excessive subdomain hierarchy",
-            "explanation": f"URL contains {subdomains} subdomain levels, often used to simulate legitimate brand domains.",
-            "impact": "medium",
-        })
-
-    # 4. Special character density
-    special_count = features.get("num_special_chars", 0)
-    special_ratio = features.get("special_char_ratio", 0.0)
-    if special_count > 12 or special_ratio > 0.20:
-        signals.append({
-            "name": "High special character density",
-            "explanation": f"URL contains {special_count} special characters ({special_ratio:.1%} of string), typical of complex tracking or deceptive URL patterns.",
-            "impact": "medium",
-        })
-
-    # 5. Long or complex URL structure
-    url_len = features.get("url_length", 0)
-    if url_len > 90:
-        signals.append({
-            "name": "Abnormally long URL length",
-            "explanation": f"URL length is {url_len} characters. Phishing and credential redirection links frequently use long paths to hide destinations.",
-            "impact": "low" if phishing_prob < 0.6 else "medium",
-        })
-
-    # 6. Fallback if few signals triggered
-    if not signals:
-        if phishing_prob < 0.30:
-            signals.append({
-                "name": "Standard structural profile",
-                "explanation": "Feature extraction indicates normal domain length, standard character distribution, and absence of IP or '@' obfuscation.",
-                "impact": "low",
-            })
-        else:
-            signals.append({
-                "name": "Statistical risk pattern",
-                "explanation": "Extracted character and subdomain ratios align statistically with patterns observed in trained phishing samples.",
-                "impact": "medium",
-            })
-
-    return signals
+def _describe_url_feature(feature: str, features: Dict[str, Any]) -> str:
+    label = _FEATURE_LABELS.get(feature, feature.replace("_", " ").capitalize())
+    value = features.get(feature)
+    if feature in {"is_domain_ip", "has_at_symbol", "has_obfuscation"}:
+        observed = "present" if value else "absent"
+    elif feature in {"letter_ratio", "digit_ratio", "special_char_ratio"}:
+        observed = f"{float(value):.1%}"
+    else:
+        observed = str(value)
+    return f"{label} (observed: {observed})"
 
 
 def predict_url(url: str) -> Dict[str, Any]:
@@ -142,8 +103,24 @@ def predict_url(url: str) -> Dict[str, Any]:
     # Convert probability to risk score (0-100)
     risk_score = round(min(max(phishing_prob * 100.0, 0.0), 100.0), 1)
 
-    # Derive feature-grounded signals
-    signals = _generate_feature_signals(features, phishing_prob)
+    # Explain the same scaled feature row and classifier that produced this score.
+    if hasattr(model, "steps"):
+        classifier = model.steps[-1][1]
+        transformed = model[:-1].transform(df)
+    else:
+        classifier = model
+        transformed = df.to_numpy()
+    contributions = linear_attributions(
+        classifier,
+        transformed,
+        feature_columns,
+        target_label=phishing_label,
+    )
+    signals = attribution_signals(
+        contributions,
+        source="url_model",
+        describe_feature=lambda feature: _describe_url_feature(feature, features),
+    )
 
     threshold = float(config.get("threshold", 0.30))
     is_phishing = phishing_prob >= threshold

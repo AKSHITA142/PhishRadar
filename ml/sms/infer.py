@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any, List
 import joblib
 import pandas as pd
 
+from ..attribution import attribution_signals, linear_attributions
 from .features import SMSFeatureExtractor, is_trusted_authority_domain
 
 # Ensure __main__ has SMSFeatureExtractor so joblib.load can unpickle seamlessly
@@ -117,68 +118,52 @@ def predict_sms(text: str, sender_header: Optional[str] = None) -> Dict[str, Any
     row_df = pd.concat([pd.DataFrame([{"clean_text": clean_text}]), meta_features.reset_index(drop=True)], axis=1)
 
     proba = float(model.predict_proba(row_df)[0, 1])
-    score = round(proba * 100.0, 1)
+    model_score = round(proba * 100.0, 1)
+    score = model_score
+
+    preparation = model.named_steps["prep"]
+    classifier = model.named_steps["clf"]
+    transformed = preparation.transform(row_df)
+    feature_names = preparation.get_feature_names_out()
+    contributions = linear_attributions(classifier, transformed, feature_names, target_label=1)
+
+    def describe_sms_feature(feature: str) -> str:
+        if feature.startswith("text_tfidf__"):
+            return f'Text feature “{feature.removeprefix("text_tfidf__")}”'
+        labels = {
+            "num_scaler__char_len_log": "Message length feature",
+            "num_scaler__word_count_log": "Word count feature",
+            "num_scaler__digit_count_log": "Digit count feature",
+            "num_scaler__digit_ratio": "Digit ratio feature",
+            "num_scaler__upper_ratio": "Uppercase ratio feature",
+            "num_scaler__exclamation_count_log": "Exclamation count feature",
+            "num_scaler__special_char_count_log": "Special character count feature",
+        }
+        return labels.get(feature, feature.replace("__", ": ").replace("_", " ").capitalize())
+
+    signals = attribution_signals(
+        contributions,
+        source="sms_model",
+        describe_feature=describe_sms_feature,
+    )
 
     # Rule 5: Actionable Vector Gate
     has_long_num = bool(meta_features["has_long_num"].iloc[0]) if "has_long_num" in meta_features else False
     has_phone_callback = bool(re.search(r"\b(call|dial|contact|ring)\b", raw_input, re.I) and has_long_num)
-    if not has_link and not has_phone_callback and score > 35.0:
+    score_was_capped = not has_link and not has_phone_callback and score > 35.0
+    if score_was_capped:
         score = 35.0
 
     verdict = "Safe" if score < 40.0 else ("Suspicious" if score < 70.0 else "Phishing/Spam")
 
-    # Generate descriptive explanation signals
-    if has_link:
-        is_shortener = bool(re.search(r"https?://(bit\.ly|tinyurl|t\.co|goo\.gl|is\.gd|rb\.gy)|\b(bit\.ly|tinyurl\.com|t\.co|is\.gd|rb\.gy)\b", raw_input, re.I))
-        if is_shortener:
-            signals.append({
-                "name": "Obfuscated Short URL (Smishing Risk)",
-                "explanation": "SMS contains a shortened hyperlink commonly leveraged to conceal malicious destinations.",
-                "impact": "high",
-            })
-        else:
-            signals.append({
-                "name": "External Web Link in SMS",
-                "explanation": "Message prompts clicking an external destination link.",
-                "impact": "medium",
-            })
-
-    if has_phone_callback:
+    if score_was_capped:
         signals.append({
-            "name": "Suspicious Phone Callback Demand",
-            "explanation": "Message urges calling a phone number directly for unverified account resolution.",
-            "impact": "high",
-        })
-
-    has_curr = bool(meta_features["has_currency"].iloc[0]) if "has_currency" in meta_features else False
-    if has_curr:
-        signals.append({
-            "name": "Financial / Currency Bait",
-            "explanation": "SMS references monetary rewards, prizes, or cash amounts.",
+            "code": "sms_policy:no_actionable_vector",
+            "source": "sms_policy",
+            "direction": "lowers_risk",
+            "name": "No actionable link or callback detected",
+            "explanation": f"A policy rule capped the model score from {model_score:.1f} to 35 because no external link or phone callback was detected.",
             "impact": "medium",
         })
-
-    upper_ratio = float(meta_features["upper_ratio"].iloc[0]) if "upper_ratio" in meta_features else 0.0
-    urgent_keywords = bool(re.search(r"\b(urgent|immediately|suspended|blocked|deactivate|alert)\b", raw_input, re.I))
-    if urgent_keywords or upper_ratio > 0.25:
-        signals.append({
-            "name": "High Urgency / Coercive Language",
-            "explanation": "Message uses aggressive urgency or threats to provoke an impulsive reaction.",
-            "impact": "high" if urgent_keywords else "medium",
-        })
-
-    if not signals:
-        if score < 40.0:
-            signals.append({
-                "name": "Standard Conversational Message",
-                "explanation": "No fraudulent lures, deceptive links, or urgent callback demands identified.",
-                "impact": "low",
-            })
-        else:
-            signals.append({
-                "name": "Statistical Anomaly in SMS Structure",
-                "explanation": "Character frequency and vocabulary match patterns frequently observed in smishing campaigns.",
-                "impact": "medium",
-            })
 
     return {"score": score, "verdict": verdict, "signals": signals}

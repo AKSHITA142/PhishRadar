@@ -8,6 +8,10 @@ export interface SignalItem {
   name: string;
   explanation: string;
   impact: ImpactLevel;
+  code?: string;
+  source?: string;
+  direction?: "raises_risk" | "lowers_risk";
+  contribution?: number;
 }
 
 export interface AnalyzeRequest {

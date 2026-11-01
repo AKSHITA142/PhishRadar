@@ -6,6 +6,10 @@ class SignalItem(BaseModel):
     name: str = Field(..., description="Short title of the detected signal")
     explanation: str = Field(..., description="Plain-language explanation of why this was flagged")
     impact: Literal["high", "medium", "low"] = Field(..., description="Risk impact level")
+    code: Optional[str] = Field(None, description="Stable signal or model feature identifier")
+    source: Optional[str] = Field(None, description="Model or policy that produced this evidence")
+    direction: Optional[Literal["raises_risk", "lowers_risk"]] = Field(None, description="Whether this evidence moved the model toward or away from phishing")
+    contribution: Optional[float] = Field(None, description="Signed contribution to the model's phishing logit; present for linear model attributions")
 
 
 class AnalyzeRequest(BaseModel):
